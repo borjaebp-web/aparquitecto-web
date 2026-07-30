@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AParquitectos | Estudio de Arquitectura</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .fade-in {
+            animation: fadeIn ease 1.5s;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .section-view {
+            display: none;
+        }
+        .section-view.active {
+            display: block;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        #loader {
+            transition: opacity 0.8s ease-out;
+        }
+
+        /* Estilo para que los videos del carrusel cubran el fondo */
+        .video-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translateX(-50%) translateY(-50%);
+            object-fit: cover;
+            z-index: 0;
+        }
+        
+        /* Capa oscura sobre los videos para mejor legibilidad */
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        /* Animación al hacer scroll */
+        .scroll-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .scroll-fade-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 selection:bg-gray-200">
+
+    <!-- Loader Screen -->
+    <div id="loader" class="fixed inset-0 bg-white z-[100] flex flex-col items-center justify-center">
+        <div id="loader-text" class="text-5xl font-light text-gray-300 tracking-widest mb-4">
+            0%
+        </div>
+        <div class="w-64 h-px bg-gray-200 relative">
+            <div id="loader-bar" class="absolute top-0 left-0 h-full bg-gray-600 transition-all duration-150" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Header / Navegación -->
+    <header class="sticky top-0 w-full bg-white/90 backdrop-blur-sm z-50 py-4 px-6 md:px-12 flex justify-between items-center border-b border-gray-100 transition-all duration-300">
+        <div class="flex items-center space-x-4">
+            <!-- Logo Imagen (Más grande y se abre en Lightbox al hacer click) -->
+            <img 
+                src="apa.png" 
+                alt="Logo AParquitectos" 
+                class="h-16 md:h-20 w-auto object-contain cursor-pointer transition-transform hover:scale-105 duration-300" 
+                style="mix-blend-mode: multiply;"
+                onclick="openLightbox('apa.png')"
+                title="Ver logo completo"
+            >
+            
+            <!-- Logo Texto (Funciona como botón para ir a Inicio) -->
+            <div 
+                class="text-xl md:text-2xl tracking-[0.2em] font-semibold text-gray-800 cursor-pointer group"
+                onclick="navigateTo('home')"
+                title="Ir al inicio"
+            >
+                AP<span class="text-gray-400 font-light transition-colors group-hover:text-black duration-300">arquitectos</span>
+            </div>
+        </div>
+
+        <nav class="hidden md:flex space-x-10 text-sm tracking-widest text-gray-500 font-light">
+            <button onclick="navigateTo('quienes-somos')" class="nav-btn hover:text-black transition-colors duration-300" data-target="quienes-somos">+ QUIÉNES SOMOS</button>
+            <button onclick="navigateTo('servicios')" class="nav-btn hover:text-black transition-colors duration-300" data-target="servicios">+ SERVICIOS</button>
+            <button onclick="navigateTo('proyectos')" class="nav-btn hover:text-black transition-colors duration-300" data-target="proyectos">+ PROYECTOS</button>
+            <button onclick="navigateTo('contacto')" class="nav-btn hover:text-black transition-colors duration-300" data-target="contacto">+ CONTACTO</button>
+        </nav>
+
+        <button id="mobile-menu-btn" class="md:hidden text-gray-600 focus:outline-none">
+            <i class="fas fa-bars text-2xl"></i>
+        </button>
+    </header>
+
+    <div id="mobile-menu" class="fixed inset-0 top-[88px] bg-white z-40 hidden flex-col items-center justify-center space-y-8 text-lg tracking-widest text-gray-500 font-light">
+        <button onclick="navigateTo('quienes-somos')" class="hover:text-black transition-colors duration-300">QUIÉNES SOMOS</button>
+        <button onclick="navigateTo('servicios')" class="hover:text-black transition-colors duration-300">SERVICIOS</button>
+        <button onclick="navigateTo('proyectos')" class="hover:text-black transition-colors duration-300">PROYECTOS</button>
+        <button onclick="navigateTo('contacto')" class="hover:text-black transition-colors duration-300">CONTACTO</button>
+    </div>
+
+    <main class="w-full">
+        <!-- VISTA: HOME (Carrusel de VIDEOS e IMAGENES) -->
+        <section id="home" class="section-view active relative w-full overflow-hidden bg-white">
+            
+            <!-- Carrusel Principal -->
+            <div class="relative w-full h-[calc(100vh-88px)] overflow-hidden bg-gray-900">
+                <!-- Slide 1: Video Exterior -->
+                <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
+                    <video autoplay loop muted playsinline class="video-bg">
+                        <source src="10843342-uhd_3840_2160_30fps.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+
+                <!-- Slide 2: Video Interior -->
+                <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0">
+                    <video autoplay loop muted playsinline class="video-bg">
+                        <source src="7578540-uhd_3840_2160_30fps.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+
+                <!-- Slide 3: Imagen Fachada (Stock alta calidad) -->
+                <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0">
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=80" alt="Fachada AParquitectos" class="w-full h-full object-cover">
+                    <div class="video-overlay"></div>
+                </div>
+
+                <div class="absolute bottom-8 w-full flex justify-center space-x-3 z-10">
+                    <button onclick="setSlide(0)" class="carousel-dot w-3 h-3 rounded-full border border-white transition-all duration-300 bg-white"></button>
+                    <button onclick="setSlide(1)" class="carousel-dot w-3 h-3 rounded-full border border-white transition-all duration-300 bg-transparent hover:bg-white/50"></button>
+                    <button onclick="setSlide(2)" class="carousel-dot w-3 h-3 rounded-full border border-white transition-all duration-300 bg-transparent hover:bg-white/50"></button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN: Servicios -->
+            <section class="py-24 px-6 md:px-12 bg-white overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-3xl font-light tracking-[0.2em] mb-16 text-center text-gray-800 scroll-fade-up">SERVICIOS</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <!-- Construcción -->
+                        <div class="group cursor-pointer scroll-fade-up" style="transition-delay: 0ms;">
+                            <div class="overflow-hidden mb-6 h-64 bg-gray-100">
+                                <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80" alt="Construcción" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            </div>
+                            <h3 class="text-lg font-medium tracking-wider mb-3">Construcción</h3>
+                            <p class="text-gray-500 font-light text-sm leading-relaxed">Ejecución integral de proyectos arquitectónicos con los más altos estándares de calidad.</p>
+                        </div>
+
+                        <!-- Remodelación -->
+                        <div class="group cursor-pointer scroll-fade-up" style="transition-delay: 150ms;">
+                            <div class="overflow-hidden mb-6 h-64 bg-gray-100">
+                                <img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80" alt="Remodelación" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            </div>
+                            <h3 class="text-lg font-medium tracking-wider mb-3">Remodelación</h3>
+                            <p class="text-gray-500 font-light text-sm leading-relaxed">Transformación y modernización de espacios existentes para adaptarlos a nuevas necesidades.</p>
+                        </div>
+
+                        <!-- Diseño -->
+                        <div class="group cursor-pointer scroll-fade-up" style="transition-delay: 300ms;">
+                            <div class="overflow-hidden mb-6 h-64 bg-gray-100">
+                                <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80" alt="Diseño y Planos" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            </div>
+                            <h3 class="text-lg font-medium tracking-wider mb-3">Diseño y creación de Planos</h3>
+                            <p class="text-gray-500 font-light text-sm leading-relaxed">Desarrollo conceptual y técnico, materializando ideas en proyectos ejecutivos detallados.</p>
+                        </div>
+
+                        <!-- Carpintería -->
+                        <div class="group cursor-pointer scroll-fade-up" style="transition-delay: 450ms;">
+                            <div class="overflow-hidden mb-6 h-64 bg-gray-100">
+                                <img src="https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=800&q=80" alt="Carpintería" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            </div>
+                            <h3 class="text-lg font-medium tracking-wider mb-3">Carpintería</h3>
+                            <p class="text-gray-500 font-light text-sm leading-relaxed">Diseño y fabricación de mobiliario a medida para una integración perfecta con la arquitectura.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: Flujo de Trabajo -->
+            <section class="py-24 px-6 md:px-12 bg-neutral-900 text-white relative overflow-hidden">
+                <!-- Fondo sutil -->
+                <div class="absolute inset-0 opacity-10">
+                    <img src="Gemini_Generated_Image_ggr7cwggr7cwggr7.png" class="w-full h-full object-cover" alt="">
+                </div>
+
+                <div class="max-w-6xl mx-auto relative z-10">
+                    <h2 class="text-3xl font-light tracking-[0.2em] mb-20 text-center scroll-fade-up">FLUJO DE TRABAJO</h2>
+                    
+                    <div class="relative scroll-fade-up">
+                        <!-- Línea conectora -->
+                        <div class="hidden md:block absolute top-[4rem] left-0 w-full h-px bg-white/20"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-4 relative">
+                            
+                            <!-- Paso 1 -->
+                            <div class="flex flex-col items-center text-center group" onclick="showFlujo(1)">
+                                <div id="flujo-circle-1" class="w-32 h-32 rounded-full border border-white/30 bg-neutral-900 flex items-center justify-center mb-6 relative z-10 transition-colors duration-500 hover:bg-white hover:text-black cursor-pointer shadow-lg hover:shadow-white/20">
+                                    <span class="text-sm tracking-widest px-4 font-light text-center leading-tight">Contacto y<br>análisis</span>
+                                </div>
+                            </div>
+
+                            <!-- Paso 2 -->
+                            <div class="flex flex-col items-center text-center group" onclick="showFlujo(2)">
+                                <div id="flujo-circle-2" class="w-32 h-32 rounded-full border border-white/30 bg-neutral-900 flex items-center justify-center mb-6 relative z-10 transition-colors duration-500 hover:bg-white hover:text-black cursor-pointer shadow-lg hover:shadow-white/20">
+                                    <span class="text-sm tracking-widest px-4 font-light text-center leading-tight">Diseño e<br>ideas</span>
+                                </div>
+                            </div>
+
+                            <!-- Paso 3 -->
+                            <div class="flex flex-col items-center text-center group" onclick="showFlujo(3)">
+                                <div id="flujo-circle-3" class="w-32 h-32 rounded-full border border-white/30 bg-neutral-900 flex items-center justify-center mb-6 relative z-10 transition-colors duration-500 hover:bg-white hover:text-black cursor-pointer shadow-lg hover:shadow-white/20">
+                                    <span class="text-sm tracking-widest px-4 font-light text-center leading-tight">Proyecto<br>técnico</span>
+                                </div>
+                            </div>
+
+                            <!-- Paso 4 -->
+                            <div class="flex flex-col items-center text-center group" onclick="showFlujo(4)">
+                                <div id="flujo-circle-4" class="w-32 h-32 rounded-full border border-white/30 bg-neutral-900 flex items-center justify-center mb-6 relative z-10 transition-colors duration-500 hover:bg-white hover:text-black cursor-pointer shadow-lg hover:shadow-white/20">
+                                    <span class="text-sm tracking-widest px-4 font-light text-center leading-tight">Permisos<br>y obra</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contenedor de Información Dinámica -->
+                        <div class="max-w-2xl mx-auto mt-16 text-center min-h-[80px] flex items-center justify-center">
+                            <p id="flujo-text" class="text-neutral-300 font-light text-base md:text-lg leading-relaxed transition-opacity duration-300 opacity-100">
+                                Haz clic en los pasos de arriba para conocer más sobre nuestro proceso.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section id="quienes-somos" class="section-view">
+            <div class="max-w-6xl mx-auto px-6 py-20 md:py-32 flex flex-col md:flex-row items-center gap-16">
+                <div class="w-full md:w-1/2">
+                    <h2 class="text-3xl font-light tracking-widest mb-8 text-gray-800">QUIÉNES SOMOS</h2>
+                    <p class="text-gray-500 leading-relaxed font-light mb-6">
+                        En <strong class="font-semibold text-black">AParquitectos</strong>, somos un estudio de arquitectura enfocado en crear espacios que dialogan con su entorno. 
+                        Creemos en el diseño minimalista, la funcionalidad y la elegancia atemporal.
+                    </p>
+                    <p class="text-gray-500 leading-relaxed font-light">
+                        Cada proyecto es concebido como una pieza única, adaptada a las necesidades específicas de nuestros clientes, 
+                        buscando siempre la excelencia en los detalles y la pureza de los materiales, desde la concepción del espacio hasta el diseño del mobiliario.
+                    </p>
+                </div>
+                <div class="w-full md:w-1/2 cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80')">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" alt="Nuestro Estudio" class="w-full h-[500px] object-cover rounded-sm shadow-sm hover:opacity-90 transition-opacity">
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios" class="section-view">
+            <div class="max-w-7xl mx-auto px-6 py-20">
+                <h2 class="text-3xl font-light tracking-widest mb-16 text-center">NUESTROS SERVICIOS</h2>
+                
+                <div class="space-y-24">
+                    <!-- Servicio 1: Diseño Arquitectónico -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                        <div class="order-2 md:order-1 px-0 md:px-12 text-center md:text-left">
+                            <h3 class="text-2xl font-light tracking-widest mb-6">DISEÑO ARQUITECTÓNICO</h3>
+                            <p class="text-gray-500 leading-relaxed font-light mb-8">
+                                Desarrollamos proyectos integrales desde su conceptualización hasta el nivel ejecutivo. 
+                                Nos enfocamos en crear espacios habitables, estéticos y funcionales que superen las expectativas de nuestros clientes.
+                            </p>
+                        </div>
+                        <div class="order-1 md:order-2 cursor-pointer" onclick="openLightbox('Gemini_Generated_Image_u9mb75u9mb75u9mb.png')">
+                            <!-- Imagen en proporciones originales -->
+                            <img src="Gemini_Generated_Image_u9mb75u9mb75u9mb.png" alt="Servicios de Arquitectura" class="w-full h-auto max-h-[70vh] object-contain shadow-sm bg-gray-50 p-4">
+                        </div>
+                    </div>
+
+                    <!-- Servicio 2: Carpintería -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start pt-12 border-t border-gray-100">
+                        <div class="order-1 flex flex-col gap-6">
+                            <!-- Tocador (Imagen principal carpintería) -->
+                            <div class="cursor-pointer" onclick="openLightbox('Gemini_Generated_Image_qwp6oqwp6oqwp6oq.png')">
+                                <img src="Gemini_Generated_Image_qwp6oqwp6oqwp6oq.png" alt="Carpintería a Medida" class="w-full h-auto object-contain shadow-sm hover:opacity-90 transition-opacity">
+                            </div>
+                            
+                            <!-- Muebles adicionales en grid -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="cursor-pointer bg-gray-50 flex items-center justify-center p-2" onclick="openLightbox('WhatsApp Image 2026-07-22 at 16.20.41.jpeg')">
+                                    <img src="WhatsApp Image 2026-07-22 at 16.20.41.jpeg" alt="Mueble a medida 1" class="w-full h-48 object-contain">
+                                </div>
+                                <div class="cursor-pointer bg-gray-50 flex items-center justify-center p-2" onclick="openLightbox('Gemini_Generated_Image_opbq0sopbq0sopbq.png')">
+                                    <img src="Gemini_Generated_Image_opbq0sopbq0sopbq.png" alt="Mueble a medida 2" class="w-full h-48 object-contain">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-2 lg:px-12 text-center lg:text-left sticky top-32">
+                            <h3 class="text-2xl font-light tracking-widest mb-6">CARPINTERÍA Y MOBILIARIO</h3>
+                            <p class="text-gray-500 leading-relaxed font-light mb-8">
+                                El diseño no termina en los muros. Ofrecemos servicios de diseño y fabricación de mobiliario a medida, 
+                                asegurando que cada pieza de carpintería se integre perfectamente con la visión arquitectónica del espacio.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="proyectos" class="section-view">
+            <div class="max-w-7xl mx-auto px-6 py-16">
+                <h2 class="text-3xl font-light tracking-widest mb-12 text-center">PORTAFOLIO</h2>
+                
+                <!-- Grid de Proyectos. Usamos object-cover aquí para uniformidad en el grid, pero al hacer click se ven completas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Proyecto 1 (Propio) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('Gemini_Generated_Image_ggr7cwggr7cwggr7.png', 'PUERTA INTERIOR', 'Diseño e instalación de puerta interior en madera de nogal con detalles metálicos. Enfoque en líneas limpias y elegancia atemporal.')">
+                        <img src="Gemini_Generated_Image_ggr7cwggr7cwggr7.png" alt="Puerta de Madera" class="w-full h-[40vh] object-contain p-4 transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">PUERTAS INTERIORES</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 2 (Propio) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('WhatsApp Image 2026-07-22 at 16.20.50.jpeg', 'ACCESO PRINCIPAL DOBLE', 'Fabricación de puertas principales dobles en madera maciza con arcos de medio punto y cristales, brindando un carácter clásico y robusto al ingreso.')">
+                        <img src="WhatsApp Image 2026-07-22 at 16.20.50.jpeg" alt="Puertas Principales" class="w-full h-[40vh] object-contain p-4 transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">PUERTAS PRINCIPALES DOBLES</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 3 (Propio) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('Gemini_Generated_Image_vpqtulvpqtulvpqt.png', 'PUERTAS DE TERRAZA', 'Diseño de puertas dobles de madera y cristal para conexión interior-exterior, maximizando la entrada de luz natural sin perder calidez.')">
+                        <img src="Gemini_Generated_Image_vpqtulvpqtulvpqt.png" alt="Accesos" class="w-full h-[40vh] object-contain p-4 transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">ACCESOS PRINCIPALES</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Proyecto 4 (Propio - Otra puerta) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('WhatsApp Image 2026-07-22 at 16.20.49.jpeg', 'PUERTAS INTERIORES CLÁSICAS', 'Carpintería interior: puertas dobles de paso que mantienen la continuidad del diseño clásico en el interior de la residencia.')">
+                        <img src="WhatsApp Image 2026-07-22 at 16.20.49.jpeg" alt="Puertas Interior Doble" class="w-full h-[40vh] object-contain p-4 transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">CARPINTERÍA INTERIOR</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 5 (Stock: Arquitectura Moderna) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80', 'DISEÑO RESIDENCIAL MODERNO', 'Propuesta arquitectónica de líneas ortogonales, combinando texturas pétreas, acero y grandes claros de cristal para integrar el entorno exterior.')">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="Casa Moderna Exterior" class="w-full h-[40vh] object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">DISEÑO RESIDENCIAL</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 6 (Stock: Interiorismo Madera) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80', 'INTERIORISMO: COCINA CONTEMPORÁNEA', 'Diseño de cocina integral donde la madera es protagonista. Funcionalidad, almacenaje oculto y estética minimalista cálida.')">
+                        <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="Interior Cocina Madera" class="w-full h-[40vh] object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">INTERIORISMO & MOBILIARIO</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 7 (Cocinas integrales) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox(['cocina 1.png', 'cocina 2.png', 'cocina 3.png'], 'COCINAS INTEGRALES', 'Diseño y fabricación de cocinas integrales, priorizando funcionalidad, estética y el mejor aprovechamiento del espacio.')">
+                        <img src="cocina 1.png" alt="Cocina Integral" class="w-full h-[40vh] object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">COCINAS INTEGRALES</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 8 (Closets) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox(['closet_1.png', 'closet_2.png', 'closet_3.png'], 'CLOSETS Y VESTIDORES', 'Soluciones de almacenamiento a medida con diseño contemporáneo, iluminación integrada y materiales de primera calidad.')">
+                        <img src="closet_1.png" alt="Closet" class="w-full h-[40vh] object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">CLOSETS</span>
+                        </div>
+                    </div>
+
+                    <!-- Proyecto 9 (Renders y planos) -->
+                    <div class="group relative overflow-hidden cursor-pointer bg-gray-50" onclick="openLightbox(['render_1.png', 'render_2.png', 'render_3.png'], 'RENDERS Y PLANOS', 'Visualización arquitectónica y planimetría detallada para conceptualizar y presentar cada proyecto con precisión y realismo.')">
+                        <img src="render_1.png" alt="Render" class="w-full h-[40vh] object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="text-white text-sm tracking-[0.2em] font-light text-center px-4">RENDERS Y PLANOS</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="section-view">
+            <div class="max-w-6xl mx-auto px-6 py-20">
+                <h2 class="text-3xl font-light tracking-widest mb-16 text-center text-gray-400">CONTACTO</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                    <div>
+                        <p class="text-xl font-light mb-8">Escríbenos</p>
+                        <form 
+                            class="space-y-6"
+                            action="mailto:ap.arquitectoss@gmail.com"
+                            method="POST"
+                            enctype="text/plain"
+                        >
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <input type="text" name="Nombre" placeholder="Nombre *" class="w-full border border-gray-300 p-3 bg-transparent outline-none focus:border-black transition-colors font-light text-sm" required>
+                                <select name="Asunto" class="w-full border border-gray-300 p-3 bg-transparent outline-none focus:border-black transition-colors font-light text-sm text-gray-500">
+                                    <option value="General">—Elige una opción—</option>
+                                    <option value="Cotizacion">Cotización</option>
+                                    <option value="Informacion">Información General</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <input type="email" name="Correo" placeholder="Email *" class="w-full border border-gray-300 p-3 bg-transparent outline-none focus:border-black transition-colors font-light text-sm" required>
+                                <input type="tel" name="Telefono" placeholder="Teléfono" class="w-full border border-gray-300 p-3 bg-transparent outline-none focus:border-black transition-colors font-light text-sm">
+                            </div>
+                            <textarea name="Mensaje" placeholder="Mensaje *" rows="5" class="w-full border border-gray-300 p-3 bg-transparent outline-none focus:border-black transition-colors font-light text-sm resize-none" required></textarea>
+                            <button type="submit" class="px-8 py-3 bg-black text-white tracking-widest text-sm hover:bg-gray-800 transition-colors">
+                                ENVIAR
+                            </button>
+                        </form>
+                    </div>
+        
+                    <div class="pl-0 md:pl-12">
+                        <p class="text-xl font-light mb-8">Información de Contacto</p>
+                        <div class="space-y-6 text-gray-600 font-light text-sm leading-relaxed">
+                            <p>
+                                <strong class="font-semibold text-black">Teléfono:</strong> +52 33 3702 1771
+                            </p>
+                            <p>
+                                <strong class="font-semibold text-black">Email:</strong> ap.arquitectoss@gmail.com
+                            </p>
+                            
+                            <div class="pt-8 flex space-x-6">
+                                <a href="https://www.facebook.com/profile.php?id=100076432085413" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-blue-600 transition-colors text-2xl">
+                                    <i class="fab fa-facebook-square"></i>
+                                </a>
+                                <a href="https://www.instagram.com/ap.arquitectoss/" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-600 transition-colors text-2xl">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Burbuja Flotante de WhatsApp -->
+    <a 
+        href="https://wa.me/523337021771?text=Hola,%20me%20gustaría%20obtener%20más%20información%20sobre%20sus%20servicios%20de%20arquitectura."
+        target="_blank" 
+        rel="noopener noreferrer"
+        class="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white w-14 h-14 rounded-full shadow-lg hover:bg-[#128C7E] hover:scale-110 transition-all duration-300 flex items-center justify-center text-3xl"
+        aria-label="Contactar por WhatsApp"
+    >
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Lightbox Modal (Oculto por defecto) -->
+    <div id="lightbox" class="fixed inset-0 bg-black/95 z-[110] hidden flex-col items-center justify-center p-4">
+        <button onclick="closeLightbox()" class="absolute top-6 right-8 text-white hover:text-gray-400 text-4xl font-light focus:outline-none z-[120]">
+            &times;
+        </button>
+        
+        <!-- Botones de navegación -->
+        <button id="lightbox-prev" onclick="prevLightboxImg(event)" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white hover:text-gray-400 text-4xl font-light focus:outline-none z-[120] hidden">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="lightbox-next" onclick="nextLightboxImg(event)" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white hover:text-gray-400 text-4xl font-light focus:outline-none z-[120] hidden">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <img id="lightbox-img" src="" alt="Vista ampliada" class="max-w-full max-h-[80vh] object-contain shadow-2xl transition-opacity duration-300">
+        
+        <!-- Contenedor para la información del proyecto -->
+        <div id="lightbox-caption" class="mt-6 max-w-2xl text-center px-4 opacity-0 transition-opacity duration-500 delay-100">
+            <h3 id="lightbox-title" class="text-white text-lg tracking-[0.2em] font-light mb-2"></h3>
+            <p id="lightbox-desc" class="text-gray-400 text-sm font-light leading-relaxed"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGICA DEL LOADER ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const loader = document.getElementById('loader');
+            const loaderText = document.getElementById('loader-text');
+            const loaderBar = document.getElementById('loader-bar');
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 15) + 5;
+                if (progress >= 100) {
+                    progress = 100;
+                    loaderText.innerText = '100%';
+                    loaderBar.style.width = '100%';
+                    clearInterval(interval);
+                    
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        setTimeout(() => {
+                            loader.style.display = 'none';
+                        }, 800); 
+                    }, 500); 
+
+                } else {
+                    loaderText.innerText = progress + '%';
+                    loaderBar.style.width = progress + '%';
+                }
+            }, 150);
+        });
+
+        // --- NAVEGACIÓN ---
+        function navigateTo(targetId) {
+            document.querySelectorAll('.section-view').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            const targetSection = document.getElementById(targetId);
+            if(targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === targetId) {
+                    btn.classList.add('text-black', 'border-b', 'border-black', 'pb-1');
+                } else {
+                    btn.classList.remove('text-black', 'border-b', 'border-black', 'pb-1');
+                }
+            });
+
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIcon = document.querySelector('#mobile-menu-btn i');
+            if(!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                mobileMenu.classList.remove('flex');
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = mobileMenuBtn.querySelector('i');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                mobileMenu.classList.add('flex');
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+            } else {
+                mobileMenu.classList.add('hidden');
+                mobileMenu.classList.remove('flex');
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            }
+        });
+
+        // --- LÓGICA DEL CARRUSEL (Videos e Imágenes) ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.carousel-dot');
+        let slideInterval;
+
+        function setSlide(index) {
+            slides.forEach(slide => {
+                slide.classList.remove('opacity-100');
+                slide.classList.add('opacity-0');
+            });
+            slides[index].classList.remove('opacity-0');
+            slides[index].classList.add('opacity-100');
+
+            dots.forEach(dot => {
+                dot.classList.remove('bg-white');
+                dot.classList.add('bg-transparent', 'hover:bg-white/50');
+            });
+            dots[index].classList.remove('bg-transparent', 'hover:bg-white/50');
+            dots[index].classList.add('bg-white');
+
+            currentSlide = index;
+            resetInterval();
+        }
+
+        function nextSlide() {
+            let nextIndex = (currentSlide === slides.length - 1) ? 0 : currentSlide + 1;
+            setSlide(nextIndex);
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 7000); // 7 segundos para dar tiempo a ver los videos
+        }
+
+        resetInterval();
+
+        // --- LÓGICA DEL LIGHTBOX (Ver imágenes en grande) ---
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxTitle = document.getElementById('lightbox-title');
+        const lightboxDesc = document.getElementById('lightbox-desc');
+        const lightboxPrev = document.getElementById('lightbox-prev');
+        const lightboxNext = document.getElementById('lightbox-next');
+
+        let currentLightboxImages = [];
+        let currentLightboxIndex = 0;
+
+        function openLightbox(imageSrc, title = '', description = '') {
+            if (Array.isArray(imageSrc)) {
+                currentLightboxImages = imageSrc;
+                currentLightboxIndex = 0;
+                lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+                
+                if (currentLightboxImages.length > 1) {
+                    lightboxPrev.classList.remove('hidden');
+                    lightboxNext.classList.remove('hidden');
+                } else {
+                    lightboxPrev.classList.add('hidden');
+                    lightboxNext.classList.add('hidden');
+                }
+            } else {
+                currentLightboxImages = [imageSrc];
+                currentLightboxIndex = 0;
+                lightboxImg.src = imageSrc;
+                lightboxPrev.classList.add('hidden');
+                lightboxNext.classList.add('hidden');
+            }
+            
+            // Actualizar textos si se proveen
+            if (title || description) {
+                lightboxTitle.textContent = title;
+                lightboxDesc.textContent = description;
+                lightboxCaption.style.display = 'block';
+                // Pequeño delay para la animación de entrada del texto
+                setTimeout(() => {
+                    lightboxCaption.classList.remove('opacity-0');
+                    lightboxCaption.classList.add('opacity-100');
+                }, 50);
+            } else {
+                lightboxCaption.style.display = 'none';
+                lightboxCaption.classList.add('opacity-0');
+                lightboxCaption.classList.remove('opacity-100');
+            }
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden'; // Evita el scroll de fondo
+        }
+
+        function prevLightboxImg(event) {
+            if (event) event.stopPropagation();
+            if (currentLightboxImages.length > 1) {
+                currentLightboxIndex = (currentLightboxIndex === 0) ? currentLightboxImages.length - 1 : currentLightboxIndex - 1;
+                lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+            }
+        }
+
+        function nextLightboxImg(event) {
+            if (event) event.stopPropagation();
+            if (currentLightboxImages.length > 1) {
+                currentLightboxIndex = (currentLightboxIndex === currentLightboxImages.length - 1) ? 0 : currentLightboxIndex + 1;
+                lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+            }
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+            
+            // Resetear opacidad del texto para la próxima vez
+            lightboxCaption.classList.add('opacity-0');
+            lightboxCaption.classList.remove('opacity-100');
+
+            setTimeout(() => { 
+                lightboxImg.src = ''; 
+                lightboxTitle.textContent = '';
+                lightboxDesc.textContent = '';
+                lightboxPrev.classList.add('hidden');
+                lightboxNext.classList.add('hidden');
+            }, 300); // Limpia la imagen y textos tras la animación
+            
+            document.body.style.overflow = 'auto'; // Restaura el scroll
+        }
+
+        // Cerrar lightbox al hacer clic fuera de la imagen
+        lightbox.addEventListener('click', (e) => {
+            if(e.target === lightbox || e.target.id === 'lightbox-caption' || e.target.id === 'lightbox-title' || e.target.id === 'lightbox-desc') {
+                closeLightbox();
+            }
+        });
+
+        // Controles con el teclado
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('hidden')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    prevLightboxImg();
+                } else if (e.key === 'ArrowRight') {
+                    nextLightboxImg();
+                }
+            }
+        });
+
+        // --- LÓGICA DE ANIMACIÓN AL SCROLL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.15 // Se activa cuando el 15% del elemento es visible
+            });
+
+            // Pequeño retraso para que el loader termine antes de animar
+            setTimeout(() => {
+                document.querySelectorAll('.scroll-fade-up').forEach((el) => {
+                    observer.observe(el);
+                });
+            }, 1000);
+        });
+
+        // --- LÓGICA DEL FLUJO DE TRABAJO (Texto Dinámico) ---
+        const flujoData = {
+            1: "A través de una reunión inicial, evaluamos las necesidades del cliente, el potencial del espacio y definimos los objetivos principales del proyecto para crear una propuesta alineada a su visión.",
+            2: "Desarrollamos conceptos arquitectónicos, propuestas visuales, renders y moodboards para definir la estética, materialidad y funcionalidad del espacio antes de construir.",
+            3: "Elaboramos los planos arquitectónicos detallados, especificaciones de materiales y las ingenierías ejecutivas necesarias para llevar a cabo la construcción.",
+            4: "Gestionamos los trámites correspondientes y llevamos a cabo la ejecución material de la obra con una supervisión rigurosa para garantizar la calidad final."
+        };
+
+        function showFlujo(step) {
+            const textEl = document.getElementById('flujo-text');
+            
+            // Animación de salida del texto actual
+            textEl.classList.remove('opacity-100');
+            textEl.classList.add('opacity-0');
+
+            setTimeout(() => {
+                // Cambiar texto
+                textEl.innerText = flujoData[step];
+                // Animación de entrada del nuevo texto
+                textEl.classList.remove('opacity-0');
+                textEl.classList.add('opacity-100');
+            }, 300);
+
+            // Actualizar estilo visual de los círculos (blanco para activo, negro para inactivo)
+            for(let i=1; i<=4; i++) {
+                const circle = document.getElementById(`flujo-circle-${i}`);
+                if(i === step) {
+                    circle.classList.add('bg-white', 'text-black');
+                    circle.classList.remove('bg-neutral-900', 'text-white');
+                } else {
+                    circle.classList.remove('bg-white', 'text-black');
+                    circle.classList.add('bg-neutral-900', 'text-white');
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>
